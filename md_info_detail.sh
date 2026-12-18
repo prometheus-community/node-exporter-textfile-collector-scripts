@@ -65,6 +65,8 @@ for MD_DEVICE in /dev/md/*; do
       if echo "$line" | grep -E -q "Devices :|Array Size :| Used Dev Size :|Events :"; then
         MDADM_DETAIL_KEY=$(echo "$line" | cut -d ":" -f 1 | tr -cd '[a-zA-Z0-9]._-')
         MDADM_DETAIL_VALUE=$(echo "$line" | cut -d ":" -f 2 | cut -d " " -f 2 | sed 's:^ ::')
+        # Drop a trailing comma, e.g. "Delta Devices : 2, (4->6)" while an array is reshaping
+        MDADM_DETAIL_VALUE=${MDADM_DETAIL_VALUE%,}
         echo "node_md_info_${MDADM_DETAIL_KEY}{md_device=\"${MD_DEVICE_NUM}\", md_name=\"${MD_DEVICE}\", raid_level=\"${MD_LEVEL}\", md_num_raid_disks=\"${MD_NUM_RAID_DISKS}\", md_metadata_version=\"${MD_METADATA_VERSION}\"} ${MDADM_DETAIL_VALUE}"
       fi
     done  <<< "$MDADM_DETAIL_OUTPUT"
